@@ -27,7 +27,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 1
 
@@ -42,7 +42,7 @@ jobs:
 
       - name: Parse issue body
         id: parse
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const { parseIssueBody, toGeneratorInput, normaliseUrl } = await import('${{ github.workspace }}/tools/connector-gen/lib/issue-parser.mjs');
@@ -62,7 +62,7 @@ jobs:
 
       - name: Comment on parse failure
         if: steps.parse.outputs.parse_ok == 'false'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             await github.rest.issues.createComment({
@@ -104,7 +104,7 @@ jobs:
 
       - name: Comment on fingerprint failure
         if: steps.parse.outputs.parse_ok == 'true' && steps.fingerprint.outputs.fingerprint_ok == 'false'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             await github.rest.issues.createComment({
@@ -172,7 +172,7 @@ jobs:
       - name: Create pull request
         if: steps.generate.outputs.generate_ok == 'true'
         id: pr
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const confidence = parseInt(process.env.CONFIDENCE) || 0;
@@ -220,7 +220,7 @@ jobs:
 
       - name: Enable auto-merge on high-confidence PRs
         if: steps.pr.outputs.auto_merge_eligible == 'true'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             await github.rest.pulls.update({
@@ -235,7 +235,7 @@ jobs:
 
       - name: Comment on issue with result
         if: always() && steps.parse.outputs.parse_ok == 'true' && steps.fingerprint.outputs.fingerprint_ok == 'true'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const prUrl = process.env.PR_URL;
