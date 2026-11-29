@@ -122,6 +122,10 @@ export default class DownloadJob extends EventTarget {
     async _downloadPages(pages: string[], directory: string, callback: () => void): Promise<void> {
         try {
             const content = Engine.Settings.useSequentialMediaDownloads.value ? await this._downloadPagesSequential(pages) : await this._downloadPagesConcurrent(pages);
+            // Failed pages are skipped when errors are ignored; if none survived, fail instead of saving an empty chapter.
+            if (pages.length > 0 && content.length === 0) {
+                throw new Error(`All ${pages.length} pages failed to download`);
+            }
             await Engine.Storage.saveChapterPages(this.chapter, content);
             this.setProgress(100);
             this.setStatus(statusDefinitions.completed);
