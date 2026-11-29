@@ -32,6 +32,9 @@ function extractPagesScript() {
             Array.isArray(value) ? value.forEach(walk) : walk(value);
         }
     })(ast);
+    if (!script) {
+        throw new Error('AST walk did not find the `script` template literal in MangaGo._getPages - source structure may have changed');
+    }
     return script;
 }
 

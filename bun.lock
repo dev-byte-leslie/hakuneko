@@ -12,9 +12,11 @@
         "@hakuneko/ffmpeg-binaries": "4.2.1-1",
         "@hakuneko/imagemagick-binaries": "7.0.8-58-3",
         "@hakuneko/kindlegen-binaries": "2.9.0-3",
+        "@lit-labs/virtualizer": "^2.1.1",
         "@logtrine/logtrine": "1.1.2",
         "@typescript-eslint/eslint-plugin": "^7",
         "@typescript-eslint/parser": "^7",
+        "acorn": "^8.16.0",
         "assjs": "^0.1.6",
         "crypto-js": "^4.2.0",
         "discord-rpc": "4.0.1",
@@ -249,6 +251,8 @@
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
 
     "@lit-labs/ssr-dom-shim": ["@lit-labs/ssr-dom-shim@1.5.1", "", {}, "sha512-Aou5UdlSpr5whQe8AA/bZG0jMj96CoJIWbGfZ91qieWu5AWUMKw8VR/pAkQkJYvBNhmCcWnZlyyk5oze8JIqYA=="],
+
+    "@lit-labs/virtualizer": ["@lit-labs/virtualizer@2.1.1", "", { "dependencies": { "lit": "^3.2.0", "tslib": "^2.0.3" } }, "sha512-JWxMwnlouLdwpw8spLTuax53WMnSP3xt0dCyxAS7GJr5Otda9MGgR/ghAdfwhSY75TmjbE1T2TqChwoGCw3ggw=="],
 
     "@lit/reactive-element": ["@lit/reactive-element@2.1.2", "", { "dependencies": { "@lit-labs/ssr-dom-shim": "^1.5.0" } }, "sha512-pbCDiVMnne1lYUIaYNN5wrwQXDtHaYtg7YEFPeW+hws6U47WeFvISGUWekPGKWOP1ygrs0ef0o1VJMk1exos5A=="],
 
