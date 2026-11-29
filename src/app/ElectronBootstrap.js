@@ -274,11 +274,29 @@ module.exports = class ElectronBootstrap {
     _registerConnectorProtocol() {
         electron.protocol.registerBufferProtocol(this._configuration.connectorProtocol, async (request, callback) => {
             try {
-                callback(await this._ipcInvokeRenderer('connector-protocol', request));
+                callback(this._toProtocolResponse(await this._ipcInvokeRenderer('connector-protocol', request)));
             } catch(error) {
-                callback(undefined);
+                callback(this._toProtocolResponse({ error: error.message }));
             }
         });
+    }
+
+    /**
+     * HAKU-0056: Turns the renderer's connector result into a protocol response. A failed connector
+     * request becomes `502 text/plain` with the error message as body, instead of an empty response
+     * that the renderer's fetch reports as "TypeError: Failed to fetch". This lets downloads show the
+     * real cause and lets the "Ignore errors on download" setting apply.
+     * @param {{ mimeType: string, data: Uint8Array } | { error: string } | undefined} result
+     */
+    _toProtocolResponse(result) {
+        if (result && result.data) {
+            return result;
+        }
+        return {
+            statusCode: 502,
+            mimeType: 'text/plain',
+            data: Buffer.from((result && result.error) || 'Connector returned no data'),
+        };
     }
 
     /**

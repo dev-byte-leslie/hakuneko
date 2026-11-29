@@ -195,4 +195,26 @@ describe('IPC Bridge (HAKU-0012)', () => {
             expect(sentMessages).toEqual([{ channel: 'resp-err-456', data: undefined }]);
         });
     });
+
+    describe('_toProtocolResponse (HAKU-0056)', () => {
+        const bootstrap = new ElectronBootstrap(mockConfig);
+
+        it('passes a connector media buffer through unchanged', () => {
+            const media = { mimeType: 'image/jpeg', data: new Uint8Array([1, 2, 3]) };
+            expect(bootstrap._toProtocolResponse(media)).toBe(media);
+        });
+
+        it('turns a connector error into a 502 carrying the message', () => {
+            const response = bootstrap._toProtocolResponse({ error: 'Failed to receive page (status: 404) - ' });
+            expect(response.statusCode).toBe(502);
+            expect(response.mimeType).toBe('text/plain');
+            expect(response.data.toString()).toBe('Failed to receive page (status: 404) - ');
+        });
+
+        it('turns an empty renderer reply into a 502', () => {
+            const response = bootstrap._toProtocolResponse(undefined);
+            expect(response.statusCode).toBe(502);
+            expect(response.data.toString()).toBe('Connector returned no data');
+        });
+    });
 });

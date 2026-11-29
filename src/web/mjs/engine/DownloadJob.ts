@@ -135,15 +135,46 @@ export default class DownloadJob extends EventTarget {
         }
     }
 
+    /**
+     * Builds the error for a failed page. A failed connector page answers `502 text/plain` with the
+     * connector's own error message as body (HAKU-0056); that message names the real cause, whereas the
+     * status text is just "Bad Gateway". Other responses (e.g. HTML error pages) keep the status text.
+     */
+    async _pageError(page: string, response: Response): Promise<Error> {
+        const isPlainText = (response.headers.get('content-type') || '').startsWith('text/plain');
+        const reason = (isPlainText && await response.text().catch(() => '')) || response.statusText;
+        return new Error(`Page "${page}" returned status: ${response.status} - ${reason}`);
+    }
+
+    /**
+     * Downloads one page. When "Ignore errors on download" is on, a failed page is skipped (returns
+     * `null`) instead of being saved: storing the error body as a page breaks PDF/EPUB/CBZ creation
+     * ("Failed to load image!"), so the chapter is saved without the missing page. (HAKU-0056)
+     */
+    async _downloadPage(page: string): Promise<Blob | null> {
+        try {
+            const response = await fetch(page, this.requestOptions);
+            if(response.status !== 200) {
+                throw await this._pageError(page, response);
+            }
+            return await response.blob();
+        } catch(error) {
+            if(!Engine.Settings.ignoreErrorOnDownload.value) {
+                throw error;
+            }
+            console.warn('Skipped page that failed to download:', error);
+            return null;
+        }
+    }
+
     async _downloadPagesSequential(pages: string[]): Promise<Blob[]> {
         const result: Blob[] = [];
         for(let page of pages) {
             await this._wait(this.throttle);
-            const response = await fetch(page, this.requestOptions);
-            if(response.status !== 200 && !Engine.Settings.ignoreErrorOnDownload.value) {
-                throw new Error(`Page " ${page}" returned status: ${response.status} - ${response.statusText}`);
+            const blob = await this._downloadPage(page);
+            if(blob) {
+                result.push(blob);
             }
-            result.push(await response.blob());
             this.setProgress(this.progress + (pages.length ? 100/pages.length : 0));
         }
         return result;
@@ -154,18 +185,16 @@ export default class DownloadJob extends EventTarget {
         // get data for all pages of chapter
         let promises = pages.map(async (page, index) => {
             await this._wait(index * throttle);
-            const response = await fetch(page, this.requestOptions);
-            if(response.status !== 200 && !Engine.Settings.ignoreErrorOnDownload.value) {
-                throw new Error(`Page " ${page}" returned status: ${response.status} - ${response.statusText}`);
-            }
+            const blob = await this._downloadPage(page);
             this.setProgress(this.progress + (pages.length ? 100/pages.length : 0));
-            return response.blob();
+            return blob;
         });
         /*
          * TODO: abort/block all other page downloads that are still running for this job ...
          * https://stackoverflow.com/questions/31424561/wait-until-all-es6-promises-complete-even-rejected-promises
          */
-        return Promise.all(promises);
+        const blobs = await Promise.all(promises);
+        return blobs.filter((blob): blob is Blob => blob !== null);
     }
 
     /**

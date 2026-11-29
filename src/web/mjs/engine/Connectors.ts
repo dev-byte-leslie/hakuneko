@@ -87,13 +87,22 @@ export default class Connectors {
         }
     }
 
+    /**
+     * Resolves a `connector://` request to the connector's media buffer. Failures are returned as
+     * `{ error }` (not thrown) so the main process can answer with a real HTTP error status and the
+     * download reports the actual cause instead of a generic "Failed to fetch". (HAKU-0056)
+     */
     async _onConnectorProtocolHandler(payload: unknown): Promise<unknown> {
         try {
             let uri = new URL((payload as { url: string }).url);
-            return this._list.find(connector => connector.id === uri.hostname)?.handleConnectorURI(uri);
+            const connector = this._list.find(connector => connector.id === uri.hostname);
+            if (!connector) {
+                return { error: `No connector found for "${uri.hostname}"` };
+            }
+            return await connector.handleConnectorURI(uri);
         } catch(error) {
             console.error(error);
-            return undefined;
+            return { error: (error as Error)?.message || String(error) };
         }
     }
 }
