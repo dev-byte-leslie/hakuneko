@@ -35,11 +35,13 @@ jobs:
         timeout-minutes: 5
 
       - name: Claude Code Review
-        uses: anthropics/claude-code-action@beta
+        uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          model: claude-sonnet-4-6
-          direct_prompt: |
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number || github.event.inputs.pr_number }}
+
             Review this PR with focus on:
             1. **Security** — Electron-specific risks (nodeIntegration, contextIsolation, webSecurity, protocol handlers, IPC boundaries)
             2. **Correctness** — Logic errors, race conditions, missing error handling
@@ -47,4 +49,8 @@ jobs:
             4. **Test coverage** — Are new code paths tested? Any missing edge cases?
 
             Flag critical issues as blockers. Be concise.
+            Use inline comments for specific issues and one top-level PR comment for the summary.
+          claude_args: |
+            --model claude-sonnet-4-6
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
         timeout-minutes: 10
