@@ -31,6 +31,9 @@ function loadFetchImage(responder) {
             Array.isArray(value) ? value.forEach(walk) : walk(value);
         }
     })(ast);
+    if (!constant || !method) {
+        throw new Error('AST walk did not find FALLBACK_IMAGE_HOST or _fetchImage in MangaGo.mjs - source structure may have changed');
+    }
     const requested = [];
     const fetch = async href => {
         requested.push(href);
